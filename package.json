@@ -6,6 +6,6 @@
   "license": "MIT",
   "bin": { "provenbar": "bin/provenbar.mjs" },
   "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test test/*.test.mjs", "demo": "node bin/provenbar.mjs serve --root examples/linden-street" },
+  "scripts": { "test": "node --test test/provenbar.test.mjs", "demo": "node bin/provenbar.mjs serve --root examples/linden-street" },
   "keywords": ["progress", "claude-code", "codex", "agent-skill", "project-tracking"]
 }
