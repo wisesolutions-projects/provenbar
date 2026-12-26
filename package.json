@@ -1,0 +1,11 @@
+{
+  "name": "provenbar",
+  "version": "0.1.0",
+  "description": "A project progress page for Claude Code and Codex that only moves when there is proof.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "provenbar": "bin/provenbar.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs", "demo": "node bin/provenbar.mjs serve --root examples/linden-street" },
+  "keywords": ["progress", "claude-code", "codex", "agent-skill", "project-tracking"]
+}

@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>__TITLE__</title>
+<style>
+@font-face{font-family:Familjen;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:400 700}
+:root{__THEME__;--soft:color-mix(in oklab,var(--ink) 74%,var(--paper));--line:color-mix(in oklab,var(--ink) 16%,var(--paper));--wash:color-mix(in oklab,var(--ink) 5%,var(--paper));--gap:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 Familjen,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:3px}
+[hidden]{display:none!important}
+h2{font-size:clamp(25px,2.6vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+
+.hero{position:relative;background:var(--sky);overflow:hidden;isolation:isolate;container-type:inline-size}
+/* The drawing gives way to the text: --scene is its height, and its subject never starts further left than 90% of that height from the right edge. */
+.fit{--tall:clamp(600px,88svh,1000px);--scene:min(var(--tall),calc((100cqw - var(--gap) - 440px)/.9));--column:min(620px,calc(100cqw - var(--gap) - .9*var(--scene) - 24px));position:relative;min-height:var(--tall);display:flex;flex-direction:column}
+#scene{position:absolute;inset:0;z-index:-1}
+.hero header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 32px;flex-wrap:wrap;padding:26px var(--gap) 0}
+.hero h1{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.hero h1 small{font-size:inherit;font-weight:400}
+#fresh{font-size:16px}
+.reading{padding:clamp(14px,3.4svh,40px) 0 calc(var(--scene)*.07 + 30px);margin-left:var(--gap);width:var(--column);flex:1;display:flex;flex-direction:column}
+.number{display:block;font-size:min(calc(var(--column)/1.9),25svh,230px);font-weight:700;line-height:.82;letter-spacing:-.065em;margin-left:-.045em;font-variant-numeric:tabular-nums}
+.number span{font-size:.42em;letter-spacing:-.03em;vertical-align:.72em;margin-left:.06em}
+#sentence{font-size:clamp(19px,1.75vw,25px);line-height:1.3;max-width:25em;margin-top:clamp(16px,2.4svh,28px);text-wrap:balance}
+/* The facts sit in a ruled frame, like the title block of a drawing, and it fills the space down to the ground line. */
+.sheet{--rule:color-mix(in oklab,var(--ink) 13%,transparent);flex:1;display:flex;flex-direction:column;margin-top:clamp(20px,3.2svh,34px);border:0;border-radius:16px;overflow:hidden;
+  position:relative;isolation:isolate;
+  /* Clear glass: no colour of its own, only the moving scene behind it, softened. Edges, a corner glint and a shadow make it visible. */
+  background:radial-gradient(120% 90% at 0 0,color-mix(in oklab,white 20%,transparent),transparent 42%);
+  -webkit-backdrop-filter:blur(3px) brightness(.965) saturate(1.25);backdrop-filter:blur(3px) brightness(.965) saturate(1.25);
+  box-shadow:inset 1px 1px 0 color-mix(in oklab,white 80%,transparent),inset -1px -1px 0 color-mix(in oklab,white 38%,transparent),inset 0 -18px 30px -22px color-mix(in oklab,var(--ink) 34%,transparent),0 0 0 1px color-mix(in oklab,var(--ink) 13%,transparent),0 24px 40px -24px color-mix(in oklab,var(--ink) 46%,transparent)}
+.sheet::before{content:"";position:absolute;z-index:-1;inset:-20% auto -20% 0;width:46%;background:linear-gradient(90deg,transparent,color-mix(in oklab,white 30%,transparent) 45%,color-mix(in oklab,white 8%,transparent) 62%,transparent);transform:translateX(-140%) skewX(-18deg);animation:reflect 11s 2s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes reflect{0%{transform:translateX(-140%) skewX(-18deg)}45%,to{transform:translateX(330%) skewX(-18deg)}}
+.sheet.still::before{animation-play-state:paused}
+.sheet:not(:has(>dl:not([hidden]))){display:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;flex:1 1 auto}
+.facts>div{min-width:0;overflow-wrap:break-word;display:flex;flex-direction:column-reverse;justify-content:center;gap:3px;padding:clamp(11px,1.7svh,18px) clamp(12px,1.3cqw,20px);box-shadow:0 0 0 1px var(--rule)}
+.facts dt{font-size:15px;line-height:1.3}
+.facts dd{font-size:clamp(20px,calc(var(--column)/19),29px);font-weight:600;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#facts{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.facts#facts>div{justify-content:flex-end}
+.facts button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-align:left}
+.facts button:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}
+.facts button::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.facts button[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+/* The panel unrolls, then its bar fills and its lines drop in one after another. */
+.unroll{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+.unroll.open{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.unroll>div{overflow:hidden;min-height:0}
+.split{display:flex;gap:2px;height:10px;margin-top:16px;border-radius:5px;overflow:hidden;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.unroll.open>div>.split,.unroll.open>div>.box>.split,.unroll.open>div>.inside>.split{transform:none;transition:transform .8s .12s cubic-bezier(.2,.8,.2,1)}
+.split i{min-width:3px}
+.unroll ul{list-style:none;margin:10px 0 0;padding:0}
+.unroll li{display:grid;grid-template-columns:10px 1fr auto auto;gap:10px;align-items:baseline;font-size:15px;line-height:1.3;padding:3px 0;opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s}
+.unroll.open>div>ul>li,.unroll.open>div>.box>ul>li,.unroll.open>div>.inside>.items>li{opacity:1!important;transform:none!important;transition:opacity .4s calc(.16s + var(--n)*.07s),transform .5s calc(.16s + var(--n)*.07s) cubic-bezier(.2,.8,.2,1)!important}
+.unroll li i{width:10px;height:10px;border-radius:2px}
+.unroll b,.unroll em{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.unroll em{min-width:4.2em}
+.unroll li.sum{border-top:1px solid color-mix(in oklab,var(--ink) 28%,var(--sky));margin-top:5px;padding-top:7px}
+.unroll li.sum span{grid-column:1/4;font-weight:600}
+@media(prefers-reduced-motion:reduce){.unroll,.unroll *,.facts button::after{transition:none!important}}
+#stack{grid-template-columns:repeat(2,minmax(0,1fr));flex-grow:3}
+#stack dd{font-size:clamp(18px,calc(var(--column)/24),23px);letter-spacing:-.01em}
+#stack>div:last-child:nth-child(odd){grid-column:1/-1}
+.sheet .unroll{box-shadow:0 0 0 1px var(--rule);padding:0 clamp(12px,1.3cqw,20px)}
+.sheet .split{margin-top:18px}.sheet .unroll ul{padding-bottom:16px}
+.bar{height:16px;margin-top:clamp(14px,2.2svh,24px);border-radius:8px;background:color-mix(in oklab,var(--ink) 15%,var(--sky))}
+.bar i{--bright:color-mix(in oklch,var(--accent),#7fe9ff 48%);position:relative;display:block;height:100%;width:0;border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,var(--accent),var(--bright))}
+.bar{position:relative}
+.bar b{--bright:color-mix(in oklch,var(--accent),#7fe9ff 48%);position:absolute;inset:0 auto 0 0;border-radius:inherit;box-shadow:0 0 20px 3px var(--bright);animation:breathe 2.6s ease-in-out infinite alternate}
+.bar i:after{content:"";position:absolute;inset:0;width:180px;background:linear-gradient(90deg,transparent,#ffffffb8,transparent);animation:shine 2.6s linear infinite}
+.bar[aria-valuenow="0"] b,.bar.done b,.bar.done i:after{display:none}
+.bar.still *,.bar.still i:after{animation-play-state:paused}
+@keyframes breathe{from{opacity:.35}to{opacity:1}}
+@keyframes shine{from{left:-180px}to{left:100%}}
+/* Quiet until needed: a small glass button whose label slides out, and whose two bars fold into a play sign. */
+#motion{position:absolute;right:var(--gap);bottom:clamp(12px,2svh,20px);display:flex;align-items:center;height:42px;padding:0;color:var(--ink);background:color-mix(in oklab,var(--paper) 30%,transparent);-webkit-backdrop-filter:blur(4px) saturate(1.35);backdrop-filter:blur(4px) saturate(1.35);border:1px solid color-mix(in oklab,var(--paper) 62%,transparent);box-shadow:0 0 0 1px color-mix(in oklab,var(--ink) 12%,transparent);border-radius:42px;font-size:15px;font-weight:600;cursor:pointer;transition:background .3s,color .3s}
+#motion span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .5s var(--ease),opacity .3s,padding .5s var(--ease)}
+#motion i{flex:none;width:12px;height:13px;margin:0 14px;background:currentColor;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%);transition:clip-path .45s var(--ease)}
+#motion[aria-pressed=true] i{clip-path:polygon(0 0,50% 25%,50% 75%,50% 75%,50% 25%,100% 50%,100% 50%,0 100%)}
+#motion:hover,#motion:focus-visible{background:var(--ink);color:var(--paper)}
+#motion:hover span,#motion:focus-visible span{max-width:11em;opacity:1;padding-left:18px}
+#motion:active{transform:scale(.96)}
+
+.notice{background:var(--ink);color:var(--paper);padding:12px var(--gap);font-size:16px}
+/* Names that keep their value inside the dark band, where the usual ones swap sides. */
+:root{--deep:var(--ink);--pale:var(--paper);--lamp:color-mix(in oklab,var(--accent) 22%,white);--ease:cubic-bezier(.2,.8,.2,1)}
+.band{padding:clamp(56px,7.5vw,112px) var(--gap)}
+.lead{color:var(--soft);max-width:56ch;margin-top:12px;font-size:18px}
+h2{text-wrap:balance}
+.band h2{font-size:clamp(30px,3.9vw,52px);line-height:1.05;letter-spacing:-.03em}
+
+@supports (color:oklch(from red l c h)){:root{--lamp:oklch(from var(--accent) .9 max(c,.085) h)}}
+
+/* One motion for the whole page: things drop into place, one after another. */
+.drop>*{opacity:0;transform:translateY(-16px);transition:opacity .5s calc(var(--n,0)*.07s),transform .7s calc(var(--n,0)*.07s) var(--ease)}
+.in .drop>*,.drop.in>*{opacity:1;transform:none}
+
+.deep{background:var(--deep);color:var(--pale);--sky:var(--deep);--accent:var(--lamp);--ink:var(--pale);--paper:var(--deep);--soft:color-mix(in oklab,var(--pale) 72%,var(--deep));--line:color-mix(in oklab,var(--pale) 20%,var(--deep))}
+#chart{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:clamp(13px,1.5vw,20px);grid-auto-flow:dense;gap:3px;margin-top:clamp(28px,3.4vw,48px)}
+#chart i{border-radius:2px;background:var(--tone);opacity:0;transform:translateY(-14px);transition:opacity .4s var(--at),transform .55s var(--at) var(--ease),background .3s}
+.in #chart i{opacity:1;transform:none}
+#chart i.empty{background:none;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--pale) 34%,var(--deep))}
+.in #chart.picking i{opacity:.13;transition:opacity .35s}
+.in #chart.picking i.on{opacity:1}
+#chart i:hover{background:white}
+#caption{min-height:1.5em;margin-top:12px;font-size:16px;color:var(--soft)}
+/* Tabs: the chosen stage and the panel under it share one surface. */
+.deep{--raise:color-mix(in oklab,var(--pale) 9%,var(--deep))}
+#stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:clamp(18px,2vw,30px) -18px 0}
+#stages button{position:relative;display:flex;flex-direction:column;width:100%;height:100%;text-align:left;background:none;border:0;border-radius:14px;padding:18px 18px 20px;cursor:pointer;transition:background .3s}
+#stages button:hover{background:color-mix(in oklab,var(--pale) 5%,var(--deep))}
+#stages button[aria-expanded=true]{background:var(--raise);border-radius:14px 14px 0 0}
+#stages button:disabled{cursor:default;background:none}
+#stages .share{display:block;height:6px;border-radius:6px;background:color-mix(in oklab,var(--pale) 13%,var(--deep));overflow:hidden}
+#stages .share i{display:block;height:100%;min-width:6px;border-radius:6px;background:var(--tone);transform:scaleX(0);transform-origin:left;transition:transform 1s calc(.35s + var(--n,0)*.07s) var(--ease)}
+.in #stages .share i{transform:none}
+#stages b{margin-top:18px;font-size:clamp(34px,3.7vw,52px);font-weight:600;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#stages .name{margin-top:9px;font-size:17px;font-weight:600;line-height:1.25}
+#stages small{margin-top:3px;font-size:15px;line-height:1.3;color:var(--soft)}
+#stages .chev{position:absolute;right:20px;top:49px;opacity:.55;transition:transform .45s var(--ease),opacity .2s}
+#stages button:hover .chev,#stages [aria-expanded=true] .chev{opacity:1}
+#stages button:disabled b,#stages button:disabled .name{color:var(--soft)}
+#detail{margin:0 -18px}
+.box{background:var(--raise);border-radius:0 0 14px 14px;padding:4px 18px 26px}
+.box.middle{border-radius:14px}
+.box.first{border-radius:0 14px 14px 14px}.box.last{border-radius:14px 0 14px 14px}
+#detail p{padding-top:22px;font-size:18px;max-width:56ch}
+#detail ul,#detail .split{max-width:760px}
+
+.waiting{background:var(--sky)}
+.waiting ul{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:26px 48px}
+.waiting li{border-left:3px solid var(--accent);padding-left:18px;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.waiting b{display:block;font-weight:600}
+.waiting small{display:block;color:var(--soft);font-size:15px;margin-top:5px}
+
+.story{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:64px clamp(40px,6vw,104px);align-items:start}
+@media(min-width:981px){#history{position:sticky;top:48px}}
+.story>[hidden]+section,.story>section:has(+[hidden]){grid-column:1/-1}
+#graph{width:100%;height:clamp(240px,27vw,370px);display:block;margin-top:34px;overflow:visible;touch-action:pan-y}
+#graph text{font:400 15px Familjen,"Segoe UI",sans-serif;fill:var(--soft)}
+#graph text.now{font-size:25px;font-weight:600;fill:var(--ink)}
+#graph .line{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s .15s cubic-bezier(.5,0,.2,1)}
+#graph .fill{opacity:0;transform:translateY(-14px);transition:opacity .9s .9s,transform 1s .9s var(--ease)}
+#graph .tip{opacity:0;transition:opacity .4s 1.7s}
+.in #graph .line{stroke-dashoffset:0}.in #graph .fill{opacity:1;transform:none}.in #graph .tip{opacity:1}
+#graph .probe{opacity:0;transition:opacity .15s}#graph:hover .probe{opacity:1}#graph:hover .tip{opacity:0;transition-delay:0s}
+.days{margin-top:30px;position:relative}
+.days::before{content:"";position:absolute;left:5px;top:10px;bottom:0;width:2px;background:var(--line);transform:scaleY(0);transform-origin:top;transition:transform 1.2s var(--ease)}
+.in .days::before{transform:none}
+.days li{position:relative;padding:0 0 20px 30px;line-height:1.4;overflow-wrap:anywhere}
+.days li::before{content:"";position:absolute;left:0;top:7px;width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--accent)}
+.days li.newest::before{background:var(--accent)}
+.days time{display:block;color:var(--soft);font-size:15px}
+.more{margin:2px 0 0 14px;background:none;border:0;border-radius:99px;padding:9px 16px;cursor:pointer;font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:10px;transition:background .2s}
+.more:hover{background:color-mix(in oklab,var(--accent) 11%,transparent)}
+/* The older entries continue the same line, so they keep the timeline's layout inside the panel. */
+.unroll#older ul{margin:0;padding:0}
+.unroll#older li{display:block;font-size:inherit;line-height:1.4;padding:0 0 20px 30px}
+#older .days::before{top:0;transform:none}
+
+.chev{flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .45s var(--ease)}
+[aria-expanded=true]>.chev{transform:translateY(2px) rotate(-135deg)}
+
+.plan{background:color-mix(in oklab,var(--sky) 62%,var(--paper))}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:30px 0 24px}
+.tools input{flex:0 1 320px;min-width:0;background:var(--paper);border:1px solid color-mix(in oklab,var(--ink) 45%,var(--paper));border-radius:99px;padding:11px 20px;transition:border-color .2s,box-shadow .2s}
+.tools input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent) 28%,transparent)}
+#filter{display:flex;flex-wrap:wrap;gap:6px}
+#filter button{background:none;border:0;border-radius:99px;padding:9px 16px;cursor:pointer;transition:background .2s,color .2s}
+#filter button:hover{background:color-mix(in oklab,var(--ink) 9%,transparent)}
+#filter button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#areas{display:grid;gap:8px}
+.area{background:var(--paper);border-radius:14px;transition:opacity .5s calc(var(--n,0)*.07s),transform .7s calc(var(--n,0)*.07s) var(--ease),box-shadow .4s}
+.area:has(>h3>[aria-expanded=true]){box-shadow:0 18px 44px -22px color-mix(in oklab,var(--ink) 50%,transparent)}
+.area h3{font:inherit}
+.area h3 button{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,30%) 3.4em 12px;gap:22px;align-items:center;width:100%;padding:20px 26px;background:none;border:0;border-radius:14px;text-align:left;cursor:pointer}
+.area h3 button>span:first-child{font-size:21px;font-weight:600;letter-spacing:-.015em;line-height:1.25;transition:transform .4s var(--ease)}
+.area h3 button:hover>span:first-child{transform:translateX(5px)}
+.area h3 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--soft);margin-top:3px}
+.meter{height:9px;border-radius:9px;background:color-mix(in oklab,var(--ink) 11%,var(--paper));overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,color-mix(in oklab,var(--accent) 78%,var(--ink)),var(--accent));transform:scaleX(0);transform-origin:left;transition:transform 1.1s calc(.25s + var(--n,0)*.07s) var(--ease)}
+.in .meter i{transform:none}
+.pct{font-size:24px;font-weight:600;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.inside{padding:4px 26px 30px}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 56px;max-width:1050px;padding-bottom:8px}
+.unroll .about b{display:block;text-align:left}
+.inside .split{margin-top:20px}
+.inside h4{display:flex;align-items:center;gap:10px;margin:28px 0 6px;font-size:17px;font-weight:600}
+.inside h4 i{width:11px;height:11px;border-radius:2px;background:var(--tone)}
+.inside h4 span{font-weight:400;color:var(--soft)}
+.unroll .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:0 48px;margin:0}
+.unroll .items>li{display:block;font-size:16px;line-height:1.4;padding:0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.items button,.items p{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;margin:0;padding:10px 0;background:none;border:0;text-align:left}
+.items button{cursor:pointer}
+.items button:hover{color:var(--accent)}
+.items .flag{display:block;font-weight:600;font-size:15px;padding-bottom:10px}
+.items .unroll>div>p{color:var(--soft);font-size:15px;padding:0 0 12px;display:block}
+.none{padding:28px 0;color:var(--soft)}
+footer{padding:30px var(--gap) 44px;color:var(--soft);font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 32px}
+@container (max-width:820px){
+  .fit{--scene:min(100cqw,480px);--column:calc(100cqw - 2*var(--gap));min-height:0}
+  .reading{padding-bottom:calc(var(--scene)*.86)}
+  .number{font-size:min(36cqw,200px)}
+  #scene{top:auto;height:calc(var(--scene)*1.04);mask-image:linear-gradient(transparent,#000 14%)}
+}
+@container (max-width:460px){.facts dt{font-size:14px}.facts dd{font-size:18px}.facts>div{padding:12px 11px}#facts:has(>:nth-child(3)){grid-template-columns:.85fr .85fr 1.2fr}.facts button{gap:5px;white-space:nowrap}}
+@media(max-width:980px){#stages button[aria-expanded=true],.box.box{border-radius:14px}#detail{margin-top:4px}.story{grid-template-columns:minmax(0,1fr)}#stages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+  .hero header{padding-top:18px}
+  #chart{grid-template-columns:repeat(var(--cols-small),minmax(0,1fr))}
+  #stages{grid-template-columns:1fr 1fr}
+  .area h3 button{grid-template-columns:minmax(0,1fr) auto 12px;gap:12px 14px;padding:18px}.meter{grid-column:1/-1;grid-row:2}
+  .inside{padding:4px 18px 24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{#motion,.tools,.more{display:none}}
+</style>
+</head>
+<body>
+<section class="hero" aria-labelledby="name">
+  <div class="fit">
+  <div id="scene" aria-hidden="true"></div>
+  <header><h1 id="name"></h1><p id="fresh" role="status"></p></header>
+  <div class="reading"><strong class="number" id="number"></strong><p id="sentence"></p><div class="bar" id="bar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100"><b></b><i></i></div><div class="sheet"><dl class="facts" id="facts"></dl><div class="unroll" id="sizes"><div></div></div><div class="unroll" id="models"><div></div></div><dl class="facts" id="stack" aria-label="Built with"></dl></div></div>
+  <button id="motion" type="button" aria-pressed="false"><span></span><i></i></button>
+  </div>
+</section>
+<p class="notice" id="notice" role="alert" hidden></p>
+<main>
+  <section class="band deep" data-reveal aria-labelledby="t1">
+    <h2 id="t1">What the number is made of</h2>
+    <p class="lead" id="legend"></p>
+    <div id="chart" role="img"></div>
+    <p id="caption" aria-hidden="true"></p>
+    <ul id="stages" class="drop"></ul>
+    <div class="unroll" id="detail"><div></div></div>
+  </section>
+  <section class="band waiting" id="waiting" data-reveal aria-labelledby="t2"><h2 id="t2">Waiting on someone</h2><ul class="drop"></ul></section>
+  <div class="band story">
+    <section id="history" data-reveal aria-labelledby="t4"><h2 id="t4">How it got here</h2><p class="lead" id="scope"></p><svg id="graph" role="img"></svg></section>
+    <section id="recent" data-reveal aria-labelledby="t3"><h2 id="t3">Latest changes</h2><ul class="days drop"></ul><div class="unroll" id="older"><div><ul class="days"></ul></div></div><button class="more" type="button" aria-expanded="false" aria-controls="older"><span>Earlier changes</span><i class="chev"></i></button></section>
+  </div>
+  <section class="band plan" aria-labelledby="t5">
+    <h2 id="t5">Everything in the plan</h2>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search the plan" aria-label="Search the plan">
+      <div id="filter" role="group" aria-label="Show"></div>
+    </div>
+    <div id="areas" class="drop" data-reveal></div>
+  </section>
+</main>
+<footer><span><span id="foot"></span> <span id="age"></span></span><span>Made with Provenbar</span></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script nonce="__NONCE__">
+"use strict";
+const boot = JSON.parse(document.getElementById("data").textContent);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+let view = boot.view, scene, paused = false, shown = 0, rising = 0, connected = true, opened = new Set();
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) key === "tone" ? node.style.setProperty("--tone", value) : key in node ? node[key] = value : node.setAttribute(key, value);
+  node.append(...children.filter((child) => child !== null && child !== false && child !== ""));
+  return node;
+}
+const count = (n, one, many = one + "s") => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
+const date = (at, options = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) => new Intl.DateTimeFormat("en-GB", { timeZone: view.project.timezone, ...options }).format(new Date(at));
+const day = (text) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(text + "T00:00:00Z"));
+function ago(at) {
+  const minutes = Math.max(0, (Date.now() - new Date(at)) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return count(Math.floor(minutes), "minute") + " ago";
+  if (minutes < 1440) return count(Math.floor(minutes / 60), "hour") + " ago";
+  return count(Math.floor(minutes / 1440), "day") + " ago";
+}
+const tone = (index) => {
+  const stage = view.stages[index];
+  return stage.credit === 0 ? "var(--paper)" : `color-mix(in oklab,var(--accent) ${Math.round(12 + stage.credit * .88)}%,var(--paper))`;
+};
+
+function drawScene(svg) {
+  scene ??= $("scene").attachShadow({ mode: "open" });
+  scene.innerHTML = `<style>svg{position:absolute;right:0;bottom:0;height:var(--scene);width:calc(var(--scene)*16/9);max-width:none;overflow:visible;display:block}[data-at]{opacity:.14;translate:0 7px;transition:opacity .9s ease-out,translate .9s cubic-bezier(.2,.8,.2,1)}[data-at].on{opacity:1;translate:0 0}@media(prefers-reduced-motion:reduce){[data-at]{transition:none}}.still *{animation-play-state:paused!important}</style>${svg}`;
+  const root = scene.querySelector("svg");
+  root.setAttribute("preserveAspectRatio", "xMaxYMax meet");
+  growScene(); applyMotion();
+}
+const growScene = () => { for (const part of scene.querySelectorAll("[data-at]")) part.classList.toggle("on", shown >= Number(part.dataset.at)); };
+function showNumber() {
+  $("number").replaceChildren(String(Math.floor(shown)), el("span", {}, "%"));
+  for (const part of $("bar").children) part.style.width = `${shown}%`;
+}
+// The drawing and the number rise together: from nothing on opening, then from the old score to the new one.
+function rise() {
+  cancelAnimationFrame(rising);
+  const from = shown, to = view.score, length = Math.min(5200, 900 + Math.abs(to - from) * 75), began = performance.now();
+  if (still || document.hidden || from === to) { shown = to; showNumber(); growScene(); return; }
+  const step = (now) => {
+    const part = Math.min(1, Math.max(0, (now - began) / length));
+    shown = part === 1 ? to : from + (to - from) * (1 - (1 - part) ** 2);
+    showNumber(); growScene();
+    if (part < 1) rising = requestAnimationFrame(step);
+  };
+  rising = requestAnimationFrame(step);
+}
+function applyMotion() {
+  const root = scene.querySelector("svg");
+  root.classList.toggle("still", paused);
+  $("bar").classList.toggle("still", paused);
+  document.querySelector(".sheet").classList.toggle("still", paused);
+  paused ? root.pauseAnimations() : root.unpauseAnimations();
+  $("motion").firstChild.textContent = paused ? "Play animation" : "Pause animation";
+  $("motion").setAttribute("aria-pressed", paused);
+}
+
+const weight = { s: 1, m: 2, l: 4 };
+// On the dark band, light means progress.
+const lamp = (stage) => `color-mix(in oklab,var(--lamp) ${14 + stage.credit * .86}%,var(--deep))`;
+let picked = null, stageOrder = [];
+function drawBlocks() {
+  const items = view.areas.flatMap((area) => area.items.map((item) => ({ ...item, area: area.title }))).sort((a, b) => b.stage - a.stage || weight[b.size] - weight[a.size]);
+  const total = items.reduce((sum, item) => sum + weight[item.size], 0), columns = Math.min(72, Math.max(12, Math.round(Math.sqrt(total * 7))));
+  $("legend").textContent = `Each block is one item in the plan. ${new Set(items.map((item) => item.size)).size > 1 ? "Wider blocks are bigger pieces of work. " : ""}The brighter a block, the closer it is to done.`;
+  stageOrder = items.map((item) => item.stage);
+  $("chart").style.setProperty("--cols", columns);
+  $("chart").style.setProperty("--cols-small", Math.max(8, Math.round(columns * .45)));
+  $("chart").replaceChildren(...items.map((item, index) => {
+    const stage = view.stages[item.stage], block = el("i", { tone: lamp(stage), className: `${stage.credit ? "" : "empty"} ${item.stage === picked ? "on" : ""}` });
+    block.style.gridColumnEnd = `span ${weight[item.size]}`;
+    block.style.setProperty("--at", `${Math.round(1300 * index / items.length)}ms`);
+    block.onpointerenter = () => { $("caption").textContent = `${item.title}. ${stage.name}, in ${item.area}.`; };
+    return block;
+  }));
+  $("chart").classList.toggle("picking", picked !== null);
+  $("chart").onpointerleave = () => { $("caption").textContent = ""; };
+}
+function drawStages() {
+  const why = { none: (stage) => stage.credit ? "No check has been recorded yet." : "Work on these has not started.", evidence: (stage) => {
+    const proofs = view.areas.flatMap((area) => area.items).filter((item) => view.stages[item.stage] === stage && item.proof), run = proofs.filter((item) => item.proof.label === "Check passed").length;
+    if (!proofs.length) return "Each one has a recorded check behind it.";
+    return run === proofs.length ? "Each one passed a check that can be run again." : run ? `${run.toLocaleString("en-GB")} passed a check that can be run again. The other ${(proofs.length - run).toLocaleString("en-GB")} rest on a written note.` : "These rest on a written note. None has a check that can be run again.";
+  }, person: () => "A named person looked at each one and said yes." };
+  if (picked !== null && !view.stages[picked]?.items) picked = null;
+  $("stages").replaceChildren(...view.stages.map((stage, index) => ({ stage, index })).toReversed().map(({ stage, index }, place) => {
+    const share = 100 * stage.share, bar = el("i", {}), part = !stage.items ? "None yet" : share < 1 ? "Under 1% of the plan" : `${Math.round(share)}% of the plan`;
+    bar.style.width = `${share}%`;
+    const button = el("button", { type: "button", disabled: !stage.items, tone: lamp(stage) }, el("span", { className: "share" }, stage.items ? bar : ""), el("b", {}, stage.items.toLocaleString("en-GB")), el("span", { className: "name" }, stage.name), el("small", {}, part), stage.items ? el("i", { className: "chev" }) : "");
+    button.setAttribute("aria-controls", "detail"); button.setAttribute("aria-expanded", picked === index); button.dataset.stage = index;
+    button.onclick = () => { picked = picked === index ? null : index; showStage(why); };
+    const cell = el("li", {}, button); cell.style.setProperty("--n", place + 3);
+    return cell;
+  }));
+  showStage(why);
+}
+function showStage(why) {
+  for (const button of $("stages").querySelectorAll("button")) button.setAttribute("aria-expanded", Number(button.dataset.stage) === picked);
+  [...$("chart").children].forEach((block, index) => { block.classList.toggle("on", stageOrder[index] === picked); });
+  $("chart").classList.toggle("picking", picked !== null);
+  $("detail").classList.remove("open");
+  if (picked === null) return;
+  const stage = view.stages[picked], rows = view.areas.map((area) => [area.title, area.items.filter((item) => item.stage === picked).length]).filter(([, items]) => items).sort((a, b) => b[1] - a[1]);
+  const top = rows.slice(0, 7), rest = rows.slice(7).reduce((sum, [, items]) => sum + items, 0);
+  if (rest) top.push([count(rows.length - 7, "other area"), rest]);
+  unroll("detail", top.map(([title, items], index) => [title, items, Math.max(16, 100 - index * 12), count(items, "item")]));
+  $("detail").firstElementChild.prepend(el("p", {}, `${why[stage.proof](stage)} An item at this stage counts for ${stage.credit}% of its size.`));
+  const edge = picked === view.stages.length - 1 ? "first" : picked === 0 ? "last" : "middle";
+  $("detail").firstElementChild.replaceChildren(el("div", { className: `box ${edge}` }, ...$("detail").firstElementChild.childNodes));
+  // Reading the height starts the motion from closed, also when another stage was open.
+  void $("detail").offsetHeight;
+  $("detail").classList.add("open");
+}
+const groupsFor = (items) => view.stages.map((stage, index) => {
+  const here = items.filter((item) => item.stage === index);
+  return { ...stage, index, items: here.length, share: here.reduce((sum, item) => sum + weight[item.size], 0) };
+});
+
+function drawHistory() {
+  const points = view.history;
+  $("history").hidden = points.length < 2 && !view.scope;
+  $("scope").textContent = view.scope ? `The plan started with ${count(view.scope.then, "item")} on ${date(view.scope.at, { day: "numeric", month: "short" })} and now has ${view.items.toLocaleString("en-GB")}. The original part is at ${Math.floor(view.scope.score)}%.` : "";
+  $("graph").toggleAttribute("hidden", points.length < 2);
+  $("graph").style.display = points.length < 2 ? "none" : "";
+  if (points.length < 2) return;
+  const NS = "http://www.w3.org/2000/svg", make = (tag, attributes, text) => { const node = document.createElementNS(NS, tag); for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value); if (text) node.textContent = text; return node; };
+  const wide = Math.max(260, $("graph").clientWidth || 700), tall = $("graph").clientHeight || 320, right = wide - 62, floor = tall - 30;
+  const start = Date.parse(points[0].day), span = Date.parse(points.at(-1).day) - start;
+  const x = (point) => right * (Date.parse(point.day) - start) / span, y = (value) => floor - (floor - 22) * value / 100;
+  // Steps, not slopes: the score holds until something is proven.
+  const path = points.map((point, index) => index ? `H${x(point)}V${y(point.score)}` : `M0 ${y(point.score)}`).join("");
+  const last = points.at(-1), fade = make("linearGradient", { id: "fade", x2: 0, y2: 1 });
+  fade.append(make("stop", { "stop-color": "var(--accent)", "stop-opacity": .34 }), make("stop", { offset: 1, "stop-color": "var(--accent)", "stop-opacity": .03 }));
+  const probe = make("g", { class: "probe" }), rule = make("line", { y1: 22, y2: floor, stroke: "var(--ink)" }), dot = make("circle", { r: 6, fill: "var(--accent)", stroke: "var(--paper)", "stroke-width": 2 }), said = make("text", { class: "now", y: 14 });
+  probe.append(rule, dot, said);
+  $("graph").setAttribute("viewBox", `0 0 ${wide} ${tall}`);
+  $("graph").replaceChildren(fade,
+    ...[25, 50, 75, 100].map((value) => make("line", { x1: 0, x2: right, y1: y(value), y2: y(value), stroke: "var(--line)" })),
+    make("path", { class: "fill", d: `${path}V${floor}H0Z`, fill: "url(#fade)" }),
+    make("line", { x1: 0, x2: right, y1: floor, y2: floor, stroke: "var(--ink)", "stroke-width": 1.5 }),
+    make("path", { class: "line", d: path, pathLength: 1 }),
+    make("circle", { class: "tip", cx: x(last), cy: y(last.score), r: 7, fill: "var(--accent)" }),
+    make("text", { class: "tip now", x: right + 14, y: y(last.score) + 8 }, `${Math.floor(last.score)}%`),
+    make("text", { x: right + 14, y: y(100) + 5 }, "100%"),
+    make("text", { x: 0, y: tall - 6 }, day(points[0].day)), make("text", { x: right, y: tall - 6, "text-anchor": "end" }, view.full ? day(last.day) : "Latest"), probe);
+  $("graph").onpointermove = (event) => {
+    const at = (event.clientX - $("graph").getBoundingClientRect().left) * wide / $("graph").clientWidth, point = points.findLast((entry) => x(entry) <= at) ?? points[0], px = Math.min(right, Math.max(0, at));
+    rule.setAttribute("x1", px); rule.setAttribute("x2", px); dot.setAttribute("cx", px); dot.setAttribute("cy", y(point.score));
+    said.textContent = `${Math.floor(point.score)}%`; said.setAttribute("x", Math.min(right - 40, px)); said.setAttribute("y", 14);
+  };
+  $("graph").setAttribute("aria-label", `Progress from ${Math.floor(points[0].score)}% on ${day(points[0].day)} to ${Math.floor(last.score)}%`);
+}
+
+const wanted = new Set();
+function drawItem(item) {
+  const proof = item.proof, id = item.id ?? "", text = proof && `${proof.label}${proof.by ? " by " + proof.by : ""}, ${date(proof.at)}${proof.detail ? ". " + proof.detail : ""}`;
+  const node = el("li", {}), flags = [item.waiting && `Waiting on ${item.waiting.on}. ${item.waiting.reason}`, item.stale && "Changed since it was last checked", item.claimed > item.stage && `Marked "${view.stages[item.claimed].name}", but there is no proof yet`].filter(Boolean).map((flag) => el("small", { className: "flag" }, flag));
+  if (!text) { node.append(el("p", {}, item.title), ...flags); return node; }
+  const button = el("button", { type: "button" }, item.title, el("i", { className: "chev" })), more = el("div", { className: "unroll" }, el("div", {}, el("p", {}, text)));
+  const show = (open) => { button.setAttribute("aria-expanded", open); more.classList.toggle("open", open); };
+  button.dataset.id = `item-${id}`;
+  button.onclick = () => { wanted.has(id) ? wanted.delete(id) : wanted.add(id); show(wanted.has(id)); };
+  show(wanted.has(id));
+  node.append(button, ...flags, more);
+  return node;
+}
+function fillArea(area, items) {
+  const groups = view.stages.map((stage, index) => ({ stage, index, items: items.filter((item) => item.stage === index) })).filter((group) => group.items.length).toReversed();
+  const split = el("div", { className: "split" }, ...groups.map((group) => { const bar = el("i", { title: `${group.stage.name}: ${group.items.length}` }); bar.style.flex = `${group.items.reduce((sum, item) => sum + weight[item.size], 0)} 0 0`; bar.style.background = tone(group.index); return bar; }));
+  let place = 0;
+  return el("div", { className: "inside" },
+    (area.summary || area.next) && el("div", { className: "about" }, area.summary && el("p", {}, el("b", {}, "Where it stands"), area.summary), area.next && el("p", {}, el("b", {}, "What happens next"), area.next)),
+    split, ...groups.flatMap((group) => [el("h4", {}, el("i", { tone: tone(group.index) }), group.stage.name, el("span", {}, String(group.items.length))),
+      el("ul", { className: "items" }, ...group.items.map((item) => { const line = drawItem(item); line.style.setProperty("--n", Math.min(14, place++)); return line; }))]));
+}
+let filter = "all";
+const FILTERS = { all: ["Everything", () => true], open: ["Not accepted yet", (item) => item.stage < view.stages.length - 1], waiting: ["Waiting on someone", (item) => item.waiting], stale: ["Changed since last check", (item) => item.stale] };
+function drawFilters() {
+  const items = view.areas.flatMap((area) => area.items), useful = Object.entries(FILTERS).filter(([id, [, keep]]) => { const size = items.filter(keep).length; return id === "all" || id === filter || (size && size < items.length); });
+  $("filter").hidden = useful.length < 2;
+  $("filter").replaceChildren(...useful.map(([id, [label, keep]]) => { const button = el("button", { type: "button" }, `${label} ${items.filter(keep).length.toLocaleString("en-GB")}`); button.setAttribute("aria-pressed", filter === id); button.dataset.id = `filter-${id}`; button.onclick = () => { filter = id; keepFocus(() => { drawFilters(); drawAreas(); }); }; return button; }));
+}
+// Redrawing replaces the buttons, so put the keyboard back where it was.
+function keepFocus(change) {
+  const id = document.activeElement?.dataset?.id;
+  change();
+  if (id) document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+}
+function drawAreas() {
+  const query = $("search").value.trim().toLocaleLowerCase(), last = view.stages.length - 1, narrowed = Boolean(query) || filter !== "all";
+  const nodes = view.areas.map((area) => {
+    const items = area.items.filter((item) => FILTERS[filter][1](item) && (!query || `${item.id ?? ""} ${item.title} ${area.title}`.toLocaleLowerCase().includes(query)));
+    if (!items.length) return null;
+    const done = area.items.filter((item) => item.stage === last).length, fill = el("i", {}), chosen = narrowed ? !folded.has(area.id) : opened.has(area.id);
+    fill.style.width = `${area.score}%`;
+    const button = el("button", { type: "button" }, el("span", {}, area.title, el("small", {}, `${done} of ${area.items.length} accepted`)), el("span", { className: "meter" }, fill), el("span", { className: "pct" }, `${Math.floor(area.score)}%`), el("i", { className: "chev" }));
+    const inner = el("div", {}), more = el("div", { className: "unroll", id: `area-${area.id}` }, inner);
+    button.dataset.id = `area-${area.id}`; button.setAttribute("aria-controls", more.id);
+    const show = (open) => {
+      if (open && !inner.firstChild) { inner.append(fillArea(area, items)); if (more.isConnected) void more.offsetHeight; }
+      button.setAttribute("aria-expanded", open); more.classList.toggle("open", open);
+    };
+    button.onclick = () => { const open = button.getAttribute("aria-expanded") !== "true"; if (narrowed) open ? folded.delete(area.id) : folded.add(area.id); else open ? opened.add(area.id) : opened.delete(area.id); show(open); };
+    show(chosen);
+    return el("article", { className: "area" }, el("h3", {}, button), more);
+  }).filter(Boolean);
+  nodes.forEach((node, index) => node.style.setProperty("--n", Math.min(10, index)));
+  $("areas").replaceChildren(...nodes.length ? nodes : [el("p", { className: "none" }, view.items ? "Nothing in the plan matches." : "The plan is empty. Add an area and its first item to start.")]);
+}
+const folded = new Set();
+
+const short = (n) => { for (const [size, word] of [[1e9, "billion"], [1e6, "million"], [1e3, "thousand"]]) if (n >= size) return `${(n / size).toFixed(n < 10 * size ? 1 : 0)} ${word}`; return String(n); };
+const bytes = (n) => { for (const [size, unit] of [[1e9, "GB"], [1e6, "MB"], [1e3, "KB"]]) if (n >= size) return `${(n / size).toFixed(n < 100 * size ? 1 : 0)} ${unit}`; return `${n} bytes`; };
+const PARTS = [["own", "Code, documents and images made for this project", 100], ["generated", "Files the build tools create by themselves", 62], ["libraries", "Libraries from other developers", 42], ["history", "Saved history of every version", 26], ["other", "Temporary and local files", 14]];
+let panel = "", drawnFacts = "";
+const dollars = (n) => n === null ? "no price" : n < 10 ? `$${n.toFixed(2)}` : `$${Math.round(n).toLocaleString("en-GB")}`;
+const shade = (strength) => `color-mix(in oklab,var(--accent) ${strength}%,var(--sky))`;
+// One coloured bar, one line per part, then whatever explains them. Each line is [label, amount, strength, value, extra].
+function unroll(id, lines, ...after) {
+  const split = el("div", { className: "split" }, ...lines.map(([, amount, strength]) => { const bar = el("i", {}); bar.style.flex = `${amount} 0 0`; bar.style.background = shade(strength); return bar; }));
+  const list = el("ul", {}, ...lines.map(([label, , strength, value, extra]) => { const dot = el("i", {}); dot.style.background = shade(strength); return el("li", {}, dot, el("span", {}, label), el("b", {}, value), extra === undefined ? "" : el("em", {}, extra)); }), ...after);
+  [...list.children].forEach((line, index) => line.style.setProperty("--n", index));
+  $(id).firstElementChild.replaceChildren(...(lines.length ? [split, list] : []));
+  $(id).classList.toggle("open", lines.length > 0 && panel === id);
+}
+const drawSizes = (size) => unroll("sizes", PARTS.filter(([id]) => size?.parts[id]).map(([id, label, strength]) => [id === "own" ? `${label}, ${count(size.files, "file")}` : label, size.parts[id], strength, bytes(size.parts[id])]));
+function drawModels(tokens) {
+  const models = tokens?.models ?? [], priced = Boolean(tokens?.prices), known = models.filter((model) => model.cost !== null);
+  const lines = models.map((model, index) => [model.name, model.tokens, Math.max(14, 100 - index * 24), short(model.tokens), priced ? dollars(model.cost) : undefined]);
+  const after = [];
+  if (priced && known.length) {
+    const sum = el("li", { className: "sum" }, el("span", {}, "Estimated value"), el("em", {}, dollars(known.reduce((total, model) => total + model.cost, 0))));
+    after.push(sum);
+  }
+  unroll("models", lines, ...after);
+}
+function opener(id, text) {
+  const button = el("button", { type: "button" }, text);
+  button.setAttribute("aria-controls", id); button.setAttribute("aria-expanded", panel === id);
+  button.onclick = () => {
+    panel = panel === id ? "" : id;
+    for (const other of document.querySelectorAll("#facts button")) { const open = other.getAttribute("aria-controls") === panel; other.setAttribute("aria-expanded", open); $(other.getAttribute("aria-controls")).classList.toggle("open", open); }
+  };
+  return button;
+}
+function drawFacts() {
+  // Redrawing would drop keyboard focus and replay the motion, so only do it when something changed.
+  if (drawnFacts === JSON.stringify(view.facts)) return;
+  drawnFacts = JSON.stringify(view.facts);
+  const { days, size, tokens, stack = [] } = view.facts, year = days && days.started.slice(0, 4) !== view.builtAt?.slice(0, 4) && view.builtAt ? " " + days.started.slice(0, 4) : "";
+  const fact = (value, label) => el("div", {}, el("dt", {}, label), el("dd", {}, value));
+  $("facts").replaceChildren(...[
+    days && fact(`Day ${days.count.toLocaleString("en-GB")}`, `Started ${day(days.started)}${year}`),
+    size && fact(opener("sizes", bytes(size.bytes)), "Size so far"),
+    tokens && fact(opener("models", short(tokens.processed)), `AI tokens used${days && tokens.since > days.started ? ` since ${day(tokens.since).replace(" ", "\u00a0")}` : ""}`),
+  ].filter(Boolean));
+  drawSizes(size); drawModels(tokens);
+  $("facts").hidden = !days && !size && !tokens;
+  $("stack").replaceChildren(...stack.map((entry) => fact(entry.name, entry.use)));
+  $("stack").hidden = !stack.length;
+}
+
+function drawFresh() {
+  $("fresh").textContent = boot.live && !connected ? "Not updating: the page's server has stopped" : !view.accepted && !view.score ? "Getting started" : view.score === 100 ? "Finished" : "In progress";
+  // How long ago something moved is for the team. A client copy only says when it was saved.
+  $("age").textContent = !boot.live ? `Copy saved ${date(boot.view.builtAt)}.` : view.updatedAt ? `Last change ${ago(view.updatedAt)}.` : "";
+}
+function draw() {
+  const { project } = view, whole = Math.floor(view.score);
+  $("bar").setAttribute("aria-valuenow", whole);
+  $("bar").classList.toggle("done", view.score === 100);
+  $("name").replaceChildren(project.name, ...(project.client ? [el("small", {}, ` for ${project.client}`)] : []));
+  $("sentence").textContent = !view.items ? "The plan has no items yet." : view.accepted === view.items ? `All ${count(view.items, "item")} accepted${view.finished ? ". This project is finished." : ". One last look at the whole project is left."}`
+    : `${project.about ? project.about.replace(/[.\s]*$/u, ". ") : ""}${view.accepted ? view.accepted.toLocaleString("en-GB") : "None"} of ${count(view.items, "item")} accepted${view.accepted ? " so far" : " yet"}.`;
+  drawBlocks(); drawStages();
+  $("chart").setAttribute("aria-label", `${whole}% complete. ` + view.stages.map((stage) => `${stage.name}: ${stage.items}`).join(", "));
+  const waiting = view.areas.flatMap((area) => area.items).filter((item) => item.waiting);
+  $("waiting").hidden = !waiting.length;
+  $("waiting").querySelector("ul").replaceChildren(...waiting.map((item) => el("li", {}, el("b", {}, item.waiting.on), item.waiting.reason, el("small", {}, item.title))));
+  $("recent").hidden = !view.recent.length;
+  const change = (entry, index) => { const line = el("li", { className: index ? "" : "newest" }, entry.at && el("time", { dateTime: entry.at }, date(entry.at)), entry.text); line.style.setProperty("--n", index % 4 + 1); return line; };
+  const [recent, older] = $("recent").querySelectorAll("ul");
+  recent.replaceChildren(...view.recent.slice(0, 4).map(change));
+  older.replaceChildren(...view.recent.slice(4).map((entry, index) => change(entry, index + 4)));
+  $("recent").querySelector(".more").hidden = view.recent.length < 5; $("older").hidden = view.recent.length < 5;
+  drawFacts(); drawHistory(); drawFilters(); drawAreas(); drawFresh();
+  $("foot").textContent = `${count(view.items, "item")} in the plan${view.dropped ? `, ${view.dropped} removed` : ""}. Bigger items count for more. Times are ${project.timezone.replace("_", " ")}.`;
+}
+
+paused = still;
+draw(); drawScene(boot.scene); showNumber(); rise();
+// Hidden tabs and paper do not animate, so make sure the real score is there.
+addEventListener("visibilitychange", rise);
+addEventListener("beforeprint", () => { for (const node of document.querySelectorAll("[data-reveal]")) node.classList.add("in"); cancelAnimationFrame(rising); shown = view.score; showNumber(); growScene(); });
+$("motion").addEventListener("click", () => { paused = !paused; applyMotion(); });
+$("search").addEventListener("input", () => { folded.clear(); drawAreas(); });
+$("recent").querySelector(".more").addEventListener("click", (event) => { const open = event.currentTarget.getAttribute("aria-expanded") !== "true"; event.currentTarget.setAttribute("aria-expanded", open); $("older").classList.toggle("open", open); event.currentTarget.firstChild.textContent = open ? "Show fewer" : "Earlier changes"; });
+const reveal = new IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add("in"); reveal.unobserve(entry.target); } }, { rootMargin: "0px 0px -18% 0px" });
+for (const node of document.querySelectorAll("[data-reveal]")) reveal.observe(node);
+let resizing = 0;
+addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(drawHistory); });
+setInterval(drawFresh, 30000);
+if (boot.live) {
+  let drawing, theme = JSON.stringify(null);
+  const stream = new EventSource("/events");
+  stream.onmessage = (event) => {
+    const next = JSON.parse(event.data), colours = JSON.stringify(next.theme);
+    // A new drawing or palette needs the full page again.
+    if (drawing !== undefined && (drawing !== next.scene || theme !== colours)) return location.reload();
+    drawing = next.scene; theme = colours;
+    const before = view.score;
+    view = next.view; connected = true;
+    $("notice").hidden = !next.problem;
+    $("notice").textContent = next.problem ? `The latest edit could not be read, so this is the last good version. ${next.problem}` : "";
+    keepFocus(draw);
+    if (view.score !== before) rise();
+  };
+  stream.onerror = () => { connected = false; drawFresh(); };
+}
+</script>
+</body>
+</html>
