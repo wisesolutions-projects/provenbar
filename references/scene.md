@@ -17,7 +17,7 @@ The page may be shown to a paying client. Aim for an architect's or engineer's p
 - Show the surroundings as thin outlines that fade out, so the subject stands alone.
 - No characters, faces, bunting, puffy clouds, toy vehicles or bouncing.
 
-Two finished examples: the clinic in `examples/linden-street/.provenbar/scene.svg` of the repository, and `assets/default-scene.svg` in this skill. Match their finish, not their subject.
+Finished examples: the six projects in `examples/` of the repository (a clinic, a bakery, a control tower, a lighthouse, a glasshouse and an observatory), and `assets/default-scene.svg` in this skill. Match their finish, not their subject.
 
 ## Make it grow
 

@@ -73,9 +73,9 @@ h2{font-size:clamp(25px,2.6vw,34px);font-weight:600;letter-spacing:-.02em;line-h
 .sheet .unroll{box-shadow:0 0 0 1px var(--rule);padding:0 clamp(12px,1.3cqw,20px)}
 .sheet .split{margin-top:18px}.sheet .unroll ul{padding-bottom:16px}
 .bar{height:16px;margin-top:clamp(14px,2.2svh,24px);border-radius:8px;background:color-mix(in oklab,var(--ink) 15%,var(--sky))}
-.bar i{--bright:color-mix(in oklch,var(--accent),#7fe9ff 48%);position:relative;display:block;height:100%;width:0;border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,var(--accent),var(--bright))}
+.bar i{position:relative;display:block;height:100%;width:0;border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,var(--accent),var(--bright))}
 .bar{position:relative}
-.bar b{--bright:color-mix(in oklch,var(--accent),#7fe9ff 48%);position:absolute;inset:0 auto 0 0;border-radius:inherit;box-shadow:0 0 20px 3px var(--bright);animation:breathe 2.6s ease-in-out infinite alternate}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:inherit;box-shadow:0 0 20px 3px var(--bright);animation:breathe 2.6s ease-in-out infinite alternate}
 .bar i:after{content:"";position:absolute;inset:0;width:180px;background:linear-gradient(90deg,transparent,#ffffffb8,transparent);animation:shine 2.6s linear infinite}
 .bar[aria-valuenow="0"] b,.bar.done b,.bar.done i:after{display:none}
 .bar.still *,.bar.still i:after{animation-play-state:paused}
@@ -92,13 +92,13 @@ h2{font-size:clamp(25px,2.6vw,34px);font-weight:600;letter-spacing:-.02em;line-h
 
 .notice{background:var(--ink);color:var(--paper);padding:12px var(--gap);font-size:16px}
 /* Names that keep their value inside the dark band, where the usual ones swap sides. */
-:root{--deep:var(--ink);--pale:var(--paper);--lamp:color-mix(in oklab,var(--accent) 22%,white);--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--deep:var(--ink);--pale:var(--paper);--lamp:color-mix(in oklab,var(--accent) 22%,white);--bright:color-mix(in oklab,var(--accent) 62%,white);--ease:cubic-bezier(.2,.8,.2,1)}
 .band{padding:clamp(56px,7.5vw,112px) var(--gap)}
 .lead{color:var(--soft);max-width:56ch;margin-top:12px;font-size:18px}
 h2{text-wrap:balance}
 .band h2{font-size:clamp(30px,3.9vw,52px);line-height:1.05;letter-spacing:-.03em}
 
-@supports (color:oklch(from red l c h)){:root{--lamp:oklch(from var(--accent) .9 max(c,.085) h)}}
+@supports (color:oklch(from red l c h)){:root{--lamp:oklch(from var(--accent) .9 max(c,.085) h);--bright:oklch(from var(--accent) calc(l + .21) calc(c + .04) h)}}
 
 /* One motion for the whole page: things drop into place, one after another. */
 .drop>*{opacity:0;transform:translateY(-16px);transition:opacity .5s calc(var(--n,0)*.07s),transform .7s calc(var(--n,0)*.07s) var(--ease)}

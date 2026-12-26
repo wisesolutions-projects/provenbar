@@ -1,4 +1,4 @@
-// Rebuilds the fictional example project. Usage: node examples/make-example.mjs
+// Rebuilds the main fictional example. The other five are smaller: see make-gallery.mjs. Usage: node examples/make-example.mjs
 import { rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ledgerPath, newLedger, update, writeLedger } from "../lib/ledger.mjs";

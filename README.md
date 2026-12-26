@@ -8,6 +8,26 @@ Ask a coding agent how far along your project is and you get a confident guess. 
 
 And the drawing at the top? Your agent looks at your project and draws it for you. It builds itself as the work gets done.
 
+## What people use it for
+
+- **Showing a client where things stand.** Ask for a copy and send one file. They open it in any browser, with nothing to install, and see the same page without your internal notes.
+- **Keeping a team on the same page.** Commit the `.provenbar` folder. Everyone who pulls the project opens the same plan, the same proof and the same number.
+- **Switching between agents.** Claude Code and Codex read and update the same record, so a new session knows what is done and what still needs checking.
+- **Answering "are we nearly there?"** Bring it to a weekly call, or send it to a manager or an investor. Every percent has a reason behind it.
+- **Your own projects.** See what is finished, what only looks finished, and what is waiting on you.
+
+The live page stays on your machine. What you send is a copy from that moment, so send a new one when there is news.
+
+## Every project gets its own drawing
+
+Six made-up projects. The page is the same; the drawing, colours and movement belong to each one.
+
+| | |
+| --- | --- |
+| ![A bakery shopfront builds up, then its windows light](docs/gallery/corner-bakery.gif)<br>**Corner Bakery**, online cake orders | ![A control tower rises beside a terminal while a plane climbs away](docs/gallery/flight-tracker.gif)<br>**Skyboard**, a live departures board |
+| ![A lighthouse goes up on its rock and starts to sweep its beam](docs/gallery/harbour-tours.gif)<br>**Harbour Tours**, boat trip bookings | ![A glasshouse fills with plants as its glass goes in](docs/gallery/fernhouse-plants.gif)<br>**Fernhouse**, stock for a plant nursery |
+| ![An observatory opens its dome as stars turn overhead](docs/gallery/star-atlas.gif)<br>**Star Atlas**, a photograph catalogue | ![A London clinic is built floor by floor](docs/gallery/linden-street.gif)<br>**Linden Street Dental**, clinic bookings |
+
 ## Install
 
 Paste this into Claude Code or Codex:
@@ -94,13 +114,15 @@ provenbar serve
 
 `provenbar help` lists the rest.
 
-## Try the example
+## Try the examples
 
 ```bash
 git clone https://github.com/wisesolutions-projects/provenbar
 cd provenbar
 npm run demo
 ```
+
+For another one, name its folder: `node bin/provenbar.mjs serve --root examples/flight-tracker`.
 
 ## Make it yours
 
